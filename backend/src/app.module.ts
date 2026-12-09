@@ -1,0 +1,96 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { User } from './entities/user.entity';
+import { UserModule } from './user/user.module';
+import { AuthModule } from './auth/auth.module';
+import { Doctor } from './entities/doctor.entity';
+import { MedicalRecord } from './entities/medical-record.entity';
+import { DoctorModule } from './doctor/doctor.module';
+import { Speciality } from './entities/speciality.entity';
+import { SpecialityModule } from './speciality/speciality.module';
+import { Schedule } from './entities/schedule.entity';
+import { ScheduleModule } from './schedule/schedule.module';
+import { MeetingModule } from './meeting/meeting.module';
+import { Meeting } from './entities/meeting.entity';
+import { MedicalRecordModule } from './medical-record/medical-record.module';
+import { Comment } from './entities/comment.entity';
+import { CommentModule } from './comment/comment.module';
+import { File } from './entities/file.entity';
+import { HealthInsurance } from './entities/health-insurance.entity';
+import { HealthInsuranceModule } from './health-insurance/health-insurance.module';
+import { ServeStaticModule } from '@nestjs/serve-static';
+import { join } from 'path';
+import { SeedService } from './seed/seed.service';
+import { Plan } from './entities/plan.entity';
+import { PlanModule } from './plan/plan.module';
+import { Benefit } from './entities/benefit.entity';
+import { BenefitModule } from './benefit/benefit.module';
+import { Notification } from './entities/notification.entity';
+import { NotificationModule } from './notification/notification.module';
+import { UserHealthInsurance } from './entities/userHealthInsurances.entity';
+import { Billing } from './entities/billing.entity';
+import { BillingModule } from './billing/billing.module';
+import { NestjsFormDataModule } from 'nestjs-form-data';
+import { ReportsModule } from './reports/reports.module';
+
+@Module({
+  imports: [
+    ServeStaticModule.forRoot({
+      rootPath: join(__dirname, '..', 'public'),
+    }),
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        type: 'mysql',
+        host: configService.get('DB_HOST'),
+        port: 3306,
+        username: configService.get('DB_USERNAME'),
+        password: configService.get('DB_PASSWORD'),
+        database: configService.get('DB_DATABASE'),
+        entities: [
+          User,
+          Doctor,
+          Schedule,
+          Speciality,
+          Meeting,
+          MedicalRecord,
+          Comment,
+          File,
+          HealthInsurance,
+          Plan,
+          Benefit,
+          Notification,
+          UserHealthInsurance,
+          Billing,
+        ],
+        synchronize: configService.get('DB_SYNC') === 'true',
+        dropSchema: configService.get('DB_DROP') === 'true',
+      }),
+      inject: [ConfigService],
+    }),
+    NestjsFormDataModule,
+    UserModule,
+    AuthModule,
+    DoctorModule,
+    SpecialityModule,
+    ScheduleModule,
+    MeetingModule,
+    MedicalRecordModule,
+    CommentModule,
+    HealthInsuranceModule,
+    PlanModule,
+    BenefitModule,
+    NotificationModule,
+    BillingModule,
+    ReportsModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService, SeedService],
+})
+export class AppModule {}

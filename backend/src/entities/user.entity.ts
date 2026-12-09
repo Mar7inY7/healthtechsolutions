@@ -1,0 +1,93 @@
+import { BeforeInsert, Column, Entity, OneToMany, OneToOne, PrimaryGeneratedColumn } from 'typeorm'
+import { hash, compare } from 'bcryptjs'
+import { Doctor } from './doctor.entity'
+import { Meeting } from './meeting.entity'
+import { Comment } from './comment.entity'
+import { Notification } from './notification.entity'
+import { UserHealthInsurance } from './userHealthInsurances.entity'
+
+@Entity()
+export class User {
+  @PrimaryGeneratedColumn()
+  id: number;
+
+  @Column()
+  name: string;
+
+  @Column()
+  surname: string;
+
+  @Column()
+  email: string;
+
+  @Column()
+  password: string;
+
+  @Column()
+  dni: string;
+
+  @Column()
+  cuit: string;
+
+  @Column({ nullable: true })
+  phone: string;
+  
+  @Column({ default: false })
+  city: number
+
+  @Column({ type: 'text', nullable: true })
+  address: string;
+
+  @OneToMany(() => UserHealthInsurance, userHealthInsurance => userHealthInsurance.user)
+  healthInsurances: UserHealthInsurance[]
+
+  @Column()
+  birthday: Date;
+
+  @Column({ default: false })
+  admin: boolean;
+
+  @Column()
+  gender: boolean;
+
+  @Column({ default: true })
+  status: boolean;
+
+  @Column({ nullable: true })
+  image: string;
+
+  @Column({ type: Date, default: () => 'CURRENT_TIMESTAMP' })
+  created_at: Date;
+
+  @OneToOne(() => Doctor, (doctor) => doctor.user)
+  doctor: Doctor;
+
+  @OneToMany(() => Meeting, (meetings) => meetings.user)
+  meetings: Meeting[];
+
+  @OneToMany(() => Comment, (comments) => comments.user)
+  comments: Comment[];
+
+  @OneToMany(() => Notification, (notifications) => notifications.userSend)
+  notificationsSend: Notification[];
+
+  @OneToMany(() => Notification, (notifications) => notifications.userReceive)
+  notificationsReceive: Notification[];
+
+  @BeforeInsert()
+  async hashPassword() {
+    if (!this.password) {
+      return;
+    } else {
+      this.password = await hash(this.password, 10);
+    }
+  }
+
+  async comparePassword(password: string) {
+    if (await compare(password, this.password)) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+}

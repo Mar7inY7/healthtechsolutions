@@ -1,0 +1,163 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body,
+#__next {
+  overflow: hidden;
+  height: 100%;
+}
+
+body {
+  color: #24302b;
+  background: #f3f6f4;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #b5e0c6;
+}
+
+/* Titulos: un poco mas angostos, como las letras del logo */
+.heading {
+  font-weight: 700;
+  font-stretch: 92%;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.tube-path {
+  stroke-dasharray: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tube-path {
+    stroke-dashoffset: 1;
+  }
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #83cba0;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Barras de desplazamiento discretas */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c3d2c9 transparent;
+}
+
+/* Profesionales con plan Premium */
+@keyframes gold {
+  0%,
+  100% {
+    box-shadow: 0 0 0 1px rgba(217, 154, 0, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 1px rgba(217, 154, 0, 0.8), 0 8px 26px -8px rgba(217, 154, 0, 0.45);
+  }
+}
+
+.gold-glow {
+  box-shadow: 0 0 0 1px rgba(217, 154, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gold-glow {
+    animation: gold 3.2s ease-in-out infinite;
+  }
+}
+
+/* Cinta del precio */
+.price-ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 18px), 0 100%);
+}
+
+/* Los iconos de accion de las tablas son chicos: mas area de clic */
+td svg[class*="cursor-pointer"] {
+  box-sizing: content-box;
+  padding: 10px;
+  margin: -4px 0;
+  border-radius: 8px;
+}
+td svg[class*="cursor-pointer"]:hover {
+  background: #eff8f2;
+}
+
+/* Luz ambiente: verde desde arriba a la derecha, agua desde abajo */
+.ambient {
+  background:
+    radial-gradient(58rem 34rem at 92% -14%, rgba(79, 189, 131, 0.24), transparent 65%),
+    radial-gradient(46rem 30rem at 8% 108%, rgba(47, 178, 178, 0.16), transparent 65%),
+    #f3f6f4;
+}
+
+/* Tarjeta: deja pasar la luz del fondo y tiene un filo claro */
+.card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(255, 255, 255, 0.78));
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 0 1px rgba(10, 61, 43, 0.07), 0 16px 34px -24px rgba(10, 61, 43, 0.38);
+}
+.card-hover {
+  transition: transform 0.22s, box-shadow 0.22s;
+}
+.card-hover:hover {
+  box-shadow: 0 0 0 1px rgba(39, 174, 104, 0.28), 0 24px 44px -22px rgba(18, 120, 80, 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card-hover:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Paneles oscuros: la luz sale de la campana del estetoscopio */
+.panel-lit {
+  background:
+    radial-gradient(38rem 24rem at 88% 10%, rgba(39, 174, 104, 0.42), transparent 62%),
+    radial-gradient(30rem 22rem at 46% 130%, rgba(38, 168, 172, 0.4), transparent 65%),
+    linear-gradient(115deg, #08301f, #0a3d2b 45%, #0b4b3a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 26px 50px -30px rgba(8, 48, 31, 0.85);
+}
+
+.lit {
+  background: linear-gradient(180deg, #0f8453, #0b7148);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 8px 18px -10px rgba(12, 122, 77, 0.75);
+}
+
+/* El pulso que recorre el tubo durante una consulta */
+@keyframes pulse-run {
+  0% {
+    stroke-dashoffset: 1.06;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  90%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.tube-pulse {
+  stroke-dasharray: 0.06 1;
+  stroke-dashoffset: 1.06;
+  filter: drop-shadow(0 0 6px #9ff0c0);
+  animation: pulse-run 2.6s cubic-bezier(0.4, 0, 0.3, 1) 2s infinite both;
+}
+
+/* Zoom titula la llamada con el id interno de la sesion: se muestra el de la pagina */
+#sessionContainer .uikit-header h1 > span.truncate {
+  font-size: 0;
+}
+#sessionContainer .uikit-header h1 > span.truncate::after {
+  content: var(--call-title, "Consulta");
+  font-size: 1.25rem;
+}
